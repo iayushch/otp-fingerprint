@@ -1,0 +1,390 @@
+/*
+ * OTP Fingerprint: the visual layer. Plain CSS, no framework.
+ * The card is quiet on purpose: one sheet of black glass, six boxes, two lines of text. White is the only
+ * colour until the answer is in; green and red only ever mean the answer.
+ * The glass is black in both themes: it is an object, not a surface.
+ * No CSS transitions or keyframes: every movement is a GSAP tween answering a real event.
+ */
+.fp {
+  --fp-ok: #30d158;
+  --fp-err: #ff453a;
+  --fp-font: BlinkMacSystemFont, system-ui, 'Inter', 'Segoe UI', Roboto, sans-serif;
+
+  position: relative;
+  width: 380px;
+  height: 588px;
+  overflow: hidden;
+  border-radius: 46px;
+  background: var(--fp-card);
+  box-shadow:
+    0 0 0 1px var(--fp-card-ring),
+    inset 0 1px 0 var(--fp-card-edge),
+    var(--fp-card-shadow);
+  font-family: var(--fp-font);
+  color: var(--fp-text);
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.fp[data-theme='dark'] {
+  --fp-card: linear-gradient(180deg, #19191c 0%, #101012 58%, #0b0b0d 100%);
+  --fp-card-ring: rgba(255, 255, 255, 0.07);
+  --fp-card-edge: rgba(255, 255, 255, 0.07);
+  --fp-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 40px 80px -30px rgba(0, 0, 0, 0.85);
+  --fp-text: #f5f5f7;
+  --fp-text-2: rgba(235, 235, 245, 0.6);
+  --fp-text-3: rgba(235, 235, 245, 0.34);
+  --fp-box: rgba(255, 255, 255, 0.055);
+  --fp-box-ring: rgba(255, 255, 255, 0.09);
+  --fp-box-on: rgba(255, 255, 255, 0.62);
+  --fp-figure: rgba(245, 245, 247, 0.46);
+  --fp-err-text: #ff6961;
+  --fp-button: #f5f5f7;
+  --fp-button-text: #0b0b0d;
+  --fp-pad-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 26px 44px -24px rgba(0, 0, 0, 0.9);
+}
+
+.fp[data-theme='light'] {
+  --fp-card: linear-gradient(180deg, #ffffff 0%, #f7f7f9 60%, #f1f1f4 100%);
+  --fp-card-ring: rgba(0, 0, 0, 0.06);
+  --fp-card-edge: #fff;
+  --fp-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 40px 80px -34px rgba(20, 20, 40, 0.3);
+  --fp-text: #0b0b0f;
+  --fp-text-2: rgba(11, 11, 15, 0.58);
+  --fp-text-3: rgba(11, 11, 15, 0.34);
+  --fp-box: rgba(11, 11, 15, 0.045);
+  --fp-box-ring: rgba(11, 11, 15, 0.07);
+  --fp-box-on: rgba(11, 11, 15, 0.78);
+  --fp-figure: rgba(11, 11, 15, 0.42);
+  --fp-err-text: #d70015;
+  --fp-button: #0b0b0f;
+  --fp-button-text: #fff;
+  --fp-pad-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 28px 44px -22px rgba(10, 10, 30, 0.5);
+}
+
+.fp *,
+.fp *::before,
+.fp *::after {
+  box-sizing: border-box;
+}
+
+/* --- header ------------------------------------------------------------------------- */
+.fp__head {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  right: 0;
+}
+
+.fp__title {
+  height: 30px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 30px;
+  letter-spacing: -0.5px;
+}
+
+.fp__sub {
+  height: 20px;
+  margin: 5px 0 0;
+  font-size: 14.5px;
+  font-weight: 450;
+  line-height: 20px;
+  letter-spacing: -0.1px;
+  color: var(--fp-text-2);
+}
+
+.fp__dest {
+  color: var(--fp-text);
+  font-weight: 550;
+}
+
+.fp__err {
+  color: var(--fp-err-text);
+}
+
+.fp__struck {
+  color: var(--fp-text-3);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp__inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fp-text);
+  cursor: pointer;
+}
+
+.fp-swap {
+  display: inline-grid;
+}
+.fp-swap__item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* --- the glass ------------------------------------------------------------------------ */
+.fp__pad {
+  --fp-tone: 0;
+  position: absolute;
+  left: 54px;
+  top: 112px;
+  width: 272px;
+  height: 316px;
+  overflow: hidden;
+  border-radius: 82px;
+  background:
+    radial-gradient(120% 80% at 50% -10%, #212126 0%, rgba(33, 33, 38, 0) 60%),
+    linear-gradient(180deg, #0d0d10 0%, #060607 55%, #020203 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.075),
+    inset 0 -30px 50px -30px #000,
+    var(--fp-pad-shadow);
+}
+
+/* the answer colours the glass from inside */
+.fp__tint {
+  position: absolute;
+  inset: 0;
+  opacity: var(--fp-tone);
+  color: var(--fp-ok);
+  background:
+    radial-gradient(70% 62% at 50% 52%, color-mix(in srgb, currentColor 20%, transparent) 0%, transparent 100%),
+    radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, currentColor 22%, transparent) 0%, transparent 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: inherit;
+}
+.fp[data-verdict='err'] .fp__tint {
+  color: var(--fp-err);
+}
+
+/* light that the lines throw on the glass */
+.fp__glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(9px);
+  opacity: 0.9;
+}
+
+/* a reflection across the top of the glass */
+.fp__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 24%, rgba(255, 255, 255, 0) 40%);
+}
+
+.fp__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* --- the code ------------------------------------------------------------------------- */
+.fp__code {
+  position: absolute;
+  z-index: 3;
+  top: 452px;
+  left: 32px;
+  width: 316px;
+  height: 56px;
+}
+
+.fp__row {
+  display: flex;
+  gap: 8px;
+  height: 100%;
+}
+
+.fp__box {
+  --fp-flash: 0;
+  --fp-bad: 0;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 56px;
+  border-radius: 15px;
+  background: var(--fp-box);
+  box-shadow: inset 0 0 0 1px var(--fp-box-ring);
+}
+
+/* the box that takes the next figure, and the blink of one that just took its own */
+.fp__box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.25px var(--fp-box-on);
+  opacity: var(--fp-flash);
+}
+.fp__box[data-caret]::before {
+  opacity: 1;
+}
+
+/* a wrong code */
+.fp__box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--fp-err) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--fp-err);
+  opacity: var(--fp-bad);
+}
+
+.fp__figure {
+  display: block;
+  height: 56px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 56px;
+  text-align: center;
+  color: var(--fp-figure);
+}
+
+.fp__caret {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: none;
+  width: 2px;
+  height: 22px;
+  margin: -11px 0 0 -1px;
+  border-radius: 1px;
+  background: var(--fp-text);
+}
+.fp__box[data-caret]:not([data-filled]) .fp__caret {
+  display: block;
+}
+
+.fp__input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  opacity: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  cursor: text;
+}
+.fp__input:disabled,
+.fp__input:read-only {
+  cursor: default;
+}
+
+/* --- paste / resend ------------------------------------------------------------------- */
+.fp__actions {
+  position: absolute;
+  z-index: 2;
+  top: 530px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--fp-text-2);
+}
+
+.fp__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--fp-text);
+  cursor: pointer;
+}
+.fp__link:disabled {
+  color: var(--fp-text-2);
+  cursor: default;
+}
+
+.fp__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--fp-text-3);
+}
+
+.fp__count {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- after a right code ---------------------------------------------------------------- */
+.fp__done {
+  position: absolute;
+  z-index: 4;
+  top: 468px;
+  left: 32px;
+  width: 316px;
+  opacity: 0;
+}
+.fp:not([data-stage='verified']) .fp__done {
+  pointer-events: none;
+}
+
+.fp__continue {
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: var(--fp-button);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--fp-button-text);
+  cursor: pointer;
+}
+.fp__continue:focus-visible {
+  outline: 2px solid var(--fp-ok);
+  outline-offset: 3px;
+}
+
+.fp__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- narrow screens: the whole card scales down ------------------------------------------ */
+.fp-fit {
+  position: relative;
+  flex: none;
+}
+.fp-fit__inner {
+  width: 380px;
+  transform-origin: 0 0;
+}
